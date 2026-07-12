@@ -22,7 +22,7 @@ import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.ViewModel
 import com.laotoua.dawnislandk.DawnApp
 import com.laotoua.dawnislandk.data.local.dao.BrowsingHistoryDao
-import com.laotoua.dawnislandk.data.local.entity.BrowsingHistoryAndPost
+import com.laotoua.dawnislandk.data.local.entity.BrowsingHistorySearchResult
 import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.inject.Inject
@@ -33,8 +33,12 @@ class BrowsingHistoryViewModel @Inject constructor(private val browsingHistoryDa
     // get a week's history by default
     var endDate: LocalDateTime = LocalDate.now().atTime(23, 59)
     var startDate: LocalDateTime = LocalDate.now().atTime(0, 0).minusWeeks(1)
-    private var currentList: LiveData<List<BrowsingHistoryAndPost>>? = null
-    val browsingHistoryList = MediatorLiveData<List<BrowsingHistoryAndPost>>()
+    var queryText: String = ""
+        private set
+    var selectedFid: String? = null
+        private set
+    private var currentList: LiveData<List<BrowsingHistorySearchResult>>? = null
+    val browsingHistoryList = MediatorLiveData<List<BrowsingHistorySearchResult>>()
     private var cacheDomain: String = DawnApp.currentDomain
 
     init {
@@ -43,12 +47,15 @@ class BrowsingHistoryViewModel @Inject constructor(private val browsingHistoryDa
 
     fun changeDomain(domain: String) {
         if (cacheDomain != domain) {
-            searchByDate()
             cacheDomain = domain
+            selectedFid = null
+            searchByDate()
         }
     }
 
-    fun searchByDate() {
+    fun searchByDate(query: String = queryText, forumId: String? = selectedFid) {
+        queryText = query.trim()
+        selectedFid = forumId?.takeIf { it.isNotBlank() }
         if (currentList != null) browsingHistoryList.removeSource(currentList!!)
         currentList = getLiveHistoryInRange(startDate, endDate)
         browsingHistoryList.addSource(currentList!!) {
@@ -56,6 +63,16 @@ class BrowsingHistoryViewModel @Inject constructor(private val browsingHistoryDa
         }
     }
 
-    private fun getLiveHistoryInRange(startDate: LocalDateTime, endDate: LocalDateTime): LiveData<List<BrowsingHistoryAndPost>> =
-        browsingHistoryDao.getAllBrowsingHistoryAndPostInDateRange(startDate, endDate)
+    fun clearSearch() {
+        searchByDate("", null)
+    }
+
+    private fun getLiveHistoryInRange(startDate: LocalDateTime, endDate: LocalDateTime): LiveData<List<BrowsingHistorySearchResult>> =
+        browsingHistoryDao.searchBrowsingHistoryAndPostInDateRange(
+            startDate,
+            endDate,
+            queryText,
+            selectedFid,
+            cacheDomain
+        )
 }

@@ -48,6 +48,10 @@
     <string name="name" translatable="false">名称</string>
     <string name="need_cookie_to_read" translatable="false">没有饼干! 不能看99页以后的内容...</string>
     <string name="search" translatable="false">搜索</string>
+    <string name="search_history" translatable="false">搜索历史</string>
+    <string name="history_search_hint" translatable="false">搜索正文/标题/名称</string>
+    <string name="all_forums" translatable="false">全部版块</string>
+    <string name="select_filter_forum" translatable="false">选择筛选版块</string>
     <string name="jump_to_post" translatable="false">跳转至串</string>
     <string name="new_post" translatable="false">发布新串</string>
     <string name="please_comply_rules" translatable="false">请遵守A岛版规</string>
