@@ -40,6 +40,20 @@ class SingleLiveEvent<out T> private constructor(private val content: T) {
     fun peekContent(): T = content
 
     companion object {
+        private const val MAX_MESSAGE_LENGTH = 120
+        private const val MESSAGE_ELLIPSIS = "..."
+
+        private fun truncateMessage(message: String?): String? {
+            if (message == null || message.length <= MAX_MESSAGE_LENGTH) {
+                return message
+            }
+
+            return message
+                .take(MAX_MESSAGE_LENGTH - MESSAGE_ELLIPSIS.length)
+                .trimEnd()
+                .plus(MESSAGE_ELLIPSIS)
+        }
+
         fun <T> create(
             loadingStatus: LoadingStatus,
             message: String? = null,
@@ -48,10 +62,14 @@ class SingleLiveEvent<out T> private constructor(private val content: T) {
             return SingleLiveEvent(
                 EventPayload(
                     loadingStatus,
-                    message,
+                    truncateMessage(message),
                     payload
                 )
             )
+        }
+
+        fun create(data: String): SingleLiveEvent<String> {
+            return SingleLiveEvent(truncateMessage(data).orEmpty())
         }
 
         fun <T> create(data: T): SingleLiveEvent<T> {
